@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Coffee Rater</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#faf8f5;min-height:100vh;color:#1c1410}
+header{background:#1c1410;color:#fff;padding:1.25rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.logo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600}
+.logo-icon{font-size:24px}
+.header-right{display:flex;align-items:center;gap:1rem}
+.sort-label{font-size:13px;color:#a89880}
+select#sort-select{font-family:'Inter',sans-serif;font-size:13px;font-weight:500;background:#2e2420;color:#fff;border:1px solid #4a3830;border-radius:8px;padding:6px 28px 6px 10px;cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23a89880' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+.main{max-width:860px;margin:0 auto;padding:2rem 1.5rem}
+.stats-bar{display:flex;gap:1rem;margin-bottom:2rem;flex-wrap:wrap}
+.stat-card{flex:1;min-width:120px;background:#fff;border:1px solid #ede8e2;border-radius:12px;padding:1rem 1.25rem}
+.stat-label{font-size:12px;color:#a89880;font-weight:500;margin-bottom:4px}
+.stat-val{font-size:22px;font-weight:600;color:#1c1410}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.section-title{font-size:15px;font-weight:600;color:#4a3830}
+.add-btn{font-family:'Inter',sans-serif;font-size:13px;font-weight:500;background:#c8873a;color:#fff;border:none;border-radius:8px;padding:7px 14px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s}
+.add-btn:hover{background:#a36c2a}
+.coffee-list{display:flex;flex-direction:column;gap:.75rem}
+.coffee-card{background:#fff;border:1px solid #ede8e2;border-radius:14px;display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;transition:box-shadow .2s;position:relative}
+.coffee-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.rank{font-size:13px;font-weight:600;color:#c8873a;min-width:24px;text-align:center}
+.coffee-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.coffee-info{flex:1;min-width:0}
+.coffee-name{font-size:15px;font-weight:600;color:#1c1410;margin-bottom:2px}
+.coffee-desc{font-size:13px;color:#7a6a5a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coffee-meta{display:flex;gap:8px;margin-top:5px}
+.badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#faf3ea;color:#a06c2a;border:1px solid #ede0cc}
+.stars-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.stars{display:flex;gap:2px}
+.star{font-size:22px;cursor:pointer;color:#d9ccc0;transition:color .1s,transform .1s}
+.star:hover,.star.lit{color:#c8873a}
+.star:hover{transform:scale(1.15)}
+.rating-count{font-size:11px;color:#a89880;font-weight:500}
+.vote-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.vote-btn{width:40px;height:40px;border-radius:10px;border:1.5px solid #ede8e2;background:#fff;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s,transform .1s}
+.vote-btn:hover{background:#faf3ea;border-color:#c8873a}
+.vote-btn:active{transform:scale(.92)}
+.vote-btn.voted{background:#faf3ea;border-color:#c8873a}
+.vote-count{font-size:13px;font-weight:600;color:#1c1410;min-width:28px;text-align:center}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem}
+.overlay.hidden{display:none}
+.modal{background:#fff;border-radius:18px;padding:1.75rem;width:100%;max-width:440px}
+.modal h2{font-size:17px;font-weight:600;margin-bottom:1.25rem;color:#1c1410}
+.mfield{margin-bottom:.9rem}
+.mfield label{display:block;font-size:13px;font-weight:500;color:#7a6a5a;margin-bottom:4px}
+.mfield input,.mfield textarea,.mfield select{width:100%;font-family:'Inter',sans-serif;font-size:14px;color:#1c1410;background:#faf8f5;border:1px solid #ede8e2;border-radius:8px;padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.mfield input:focus,.mfield textarea:focus,.mfield select:focus{border-color:#c8873a;box-shadow:0 0 0 3px rgba(200,135,58,.15)}
+.mfield textarea{height:68px;resize:vertical}
+.mfield select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237a6a5a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;cursor:pointer}
+.modal-btns{display:flex;gap:10px;margin-top:1.25rem}
+.modal-btns button{flex:1;padding:10px;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;cursor:pointer}
+.btn-cancel{background:#faf8f5;border:1px solid #ede8e2;color:#7a6a5a}
+.btn-cancel:hover{background:#f0ece6}
+.btn-save{background:#c8873a;border:none;color:#fff}
+.btn-save:hover{background:#a36c2a}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(20px);background:#1c1410;color:#fff;font-size:13px;font-weight:500;padding:9px 18px;border-radius:999px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;padding:2rem;font-size:12px;color:#b0a090}
+@media(max-width:600px){.coffee-card{flex-wrap:wrap}.stars-wrap{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="logo-icon">&#9749;</span> Coffee Rater</div>
+  <div class="header-right">
+    <span class="sort-label">Sort by</span>
+    <select id="sort-select" onchange="render()">
+      <option value="votes">Most Votes</option>
+      <option value="rating">Highest Rating</option>
+      <option value="name">Name A-Z</option>
+      <option value="newest">Newest</option>
+    </select>
+  </div>
+</header>
+
+<div class="main">
+  <div class="stats-bar" id="stats-bar"></div>
+  <div class="section-header">
+    <span class="section-title">All Coffees</span>
+    <button class="add-btn" onclick="openModal()">+ Add Coffee</button>
+  </div>
+  <div class="coffee-list" id="coffee-list"></div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="modal">
+    <h2>Add a New Coffee</h2>
+    <div class="mfield"><label>Name *</label><input id="m-name" type="text" placeholder="e.g. Ethiopian Yirgacheffe"/></div>
+    <div class="mfield"><label>Description</label><textarea id="m-desc" placeholder="Tasting notes, origin, brew method..."></textarea></div>
+    <div class="mfield">
+      <label>Type</label>
+      <select id="m-type">
+        <option>Espresso</option><option>Pour Over</option><option>Cold Brew</option>
+        <option>Latte</option><option>Cappuccino</option><option>French Press</option>
+        <option>Flat White</option><option>Americano</option>
+      </select>
+    </div>
+    <div class="mfield"><label>Emoji Icon</label><input id="m-icon" type="text" placeholder="☕" maxlength="2" value="☕"/></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveCoffee()">Add Coffee</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>Votes and ratings are saved in your browser's localStorage &mdash; they persist across sessions</footer>
+
+<script>
+var DEFAULTS = [
+  {id:1,name:"Ethiopian Yirgacheffe",desc:"Bright and fruity with blueberry and jasmine notes.",type:"Pour Over",icon:"&#127815;",votes:0,rating:0,ratingCount:0,voted:false,ts:1000},
+  {id:2,name:"Colombian Supremo",desc:"Smooth caramel sweetness with a clean, balanced finish.",type:"Espresso",icon:"&#9749;",votes:0,rating:0,ratingCount:0,voted:false,ts:1001},
+  {id:3,name:"Sumatra Mandheling",desc:"Earthy, full-bodied with dark chocolate and cedar undertones.",type:"French Press",icon:"&#127807;",votes:0,rating:0,ratingCount:0,voted:false,ts:1002},
+  {id:4,name:"Guatemala Antigua",desc:"Rich brown sugar sweetness with a velvety chocolate body.",type:"Flat White",icon:"&#127850;",votes:0,rating:0,ratingCount:0,voted:false,ts:1003},
+  {id:5,name:"Kenyan AA",desc:"Complex wine-like acidity with blackcurrant and tomato hints.",type:"Pour Over",icon:"&#127815;",votes:0,rating:0,ratingCount:0,voted:false,ts:1004},
+  {id:6,name:"Hawaiian Kona",desc:"Smooth, mild with subtle nutty and fruity sweetness.",type:"Cold Brew",icon:"&#127802;",votes:0,rating:0,ratingCount:0,voted:false,ts:1005}
+];
+
+function loadDB(){
+  try{var r=localStorage.getItem('coffee_db_v1');if(r)return JSON.parse(r);}catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULTS));
+}
+function saveDB(){
+  try{localStorage.setItem('coffee_db_v1',JSON.stringify(db));}catch(e){}
+}
+
+var db = loadDB();
+
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show');},2000);
+}
+
+function starsHTML(item){
+  var rounded=Math.round(item.rating*2)/2;
+  var html='<div class="stars">';
+  for(var i=1;i<=5;i++){
+    html+='<span class="star'+(i<=rounded?' lit':'')+'" data-id="'+item.id+'" data-n="'+i+'">&#9733;</span>';
+  }
+  html+='</div>';
+  var avg=item.ratingCount>0?item.rating.toFixed(1):'--';
+  html+='<span class="rating-count">'+avg+' / '+item.ratingCount+' rating'+(item.ratingCount!==1?'s':'')+'</span>';
+  return html;
+}
+
+function render(){
+  var sortBy=document.getElementById('sort-select').value;
+  var sorted=db.slice();
+  if(sortBy==='votes') sorted.sort(function(a,b){return b.votes-a.votes;});
+  if(sortBy==='rating') sorted.sort(function(a,b){return b.rating-a.rating||b.ratingCount-a.ratingCount;});
+  if(sortBy==='name') sorted.sort(function(a,b){return a.name.localeCompare(b.name);});
+  if(sortBy==='newest') sorted.sort(function(a,b){return b.ts-a.ts;});
+
+  var totalVotes=db.reduce(function(s,x){return s+x.votes;},0);
+  var rated=db.filter(function(x){return x.ratingCount>0;});
+  var avgRating=rated.length?(rated.reduce(function(s,x){return s+x.rating;},0)/rated.length).toFixed(1):'--';
+  var top=db.slice().sort(function(a,b){return b.votes-a.votes;})[0];
+
+  document.getElementById('stats-bar').innerHTML=
+    '<div class="stat-card"><div class="stat-label">Coffees</div><div class="stat-val">'+db.length+'</div></div>'+
+    '<div class="stat-card"><div class="stat-label">Total Votes</div><div class="stat-val">'+totalVotes+'</div></div>'+
+    '<div class="stat-card"><div class="stat-label">Avg Rating</div><div class="stat-val">'+avgRating+(avgRating!=='--'?'&#9733;':'')+'</div></div>'+
+    '<div class="stat-card" style="min-width:140px"><div class="stat-label">&#127942; Most Voted</div><div class="stat-val" style="font-size:15px">'+(top&&top.votes>0?top.name:'--')+'</div></div>';
+
+  document.getElementById('coffee-list').innerHTML=sorted.map(function(item,idx){
+    var rankLabel=(sortBy==='votes'||sortBy==='rating')?('#'+(idx+1)):'';
+    return '<div class="coffee-card" data-id="'+item.id+'">'+
+      '<span class="rank">'+rankLabel+'</span>'+
+      '<div class="coffee-icon" style="background:'+(item.voted?'#faf3ea':'#faf8f5')+'">'+item.icon+'</div>'+
+      '<div class="coffee-info">'+
+        '<div class="coffee-name">'+item.name+'</div>'+
+        '<div class="coffee-desc">'+item.desc+'</div>'+
+        '<div class="coffee-meta"><span class="badge">'+item.type+'</span></div>'+
+      '</div>'+
+      '<div class="stars-wrap">'+starsHTML(item)+'</div>'+
+      '<div class="vote-wrap">'+
+        '<button class="vote-btn'+(item.voted?' voted':'')+'" data-vote="'+item.id+'" title="'+(item.voted?'Remove vote':'Vote')+'">'+
+          (item.voted?'&#9829;':'&#9825;')+
+        '</button>'+
+        '<span class="vote-count">'+item.votes+'</span>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+document.getElementById('coffee-list').addEventListener('click',function(e){
+  // vote button
+  var voteBtn=e.target.closest('[data-vote]');
+  if(voteBtn){
+    var id=+voteBtn.dataset.vote;
+    var item=db.find(function(x){return x.id===id;});
+    if(!item)return;
+    if(item.voted){item.votes--;item.voted=false;toast('Vote removed');}
+    else{item.votes++;item.voted=true;toast('Voted for '+item.name+'!');}
+    saveDB();render();return;
+  }
+  // star rating
+  var star=e.target.closest('.star');
+  if(star){
+    var id=+star.dataset.id;
+    var n=+star.dataset.n;
+    var item=db.find(function(x){return x.id===id;});
+    if(!item)return;
+    var total=item.rating*item.ratingCount;
+    item.ratingCount+=1;
+    item.rating=(total+n)/item.ratingCount;
+    saveDB();render();
+    toast('Rated '+item.name+' '+n+' star'+(n!==1?'s':'')+'!');
+  }
+});
+
+// star hover
+document.getElementById('coffee-list').addEventListener('mouseover',function(e){
+  var star=e.target.closest('.star');
+  if(!star)return;
+  var n=+star.dataset.n;
+  var row=star.closest('.stars');
+  row.querySelectorAll('.star').forEach(function(s,i){s.style.color=i<n?'#c8873a':'#d9ccc0';});
+});
+document.getElementById('coffee-list').addEventListener('mouseout',function(e){
+  var star=e.target.closest('.star');
+  if(!star)return;
+  var id=+star.dataset.id;
+  var item=db.find(function(x){return x.id===id;});
+  if(!item)return;
+  var rounded=Math.round(item.rating*2)/2;
+  star.closest('.stars').querySelectorAll('.star').forEach(function(s,i){
+    s.style.color=i<rounded?'#c8873a':'#d9ccc0';
+  });
+});
+
+function openModal(){document.getElementById('overlay').classList.remove('hidden');document.getElementById('m-name').focus();}
+function closeModal(){
+  document.getElementById('overlay').classList.add('hidden');
+  document.getElementById('m-name').value='';
+  document.getElementById('m-desc').value='';
+  document.getElementById('m-icon').value='☕';
+}
+function saveCoffee(){
+  var name=document.getElementById('m-name').value.trim();
+  if(!name){document.getElementById('m-name').focus();return;}
+  var desc=document.getElementById('m-desc').value.trim();
+  var type=document.getElementById('m-type').value;
+  var icon=document.getElementById('m-icon').value.trim()||'☕';
+  var newId=db.length?Math.max.apply(null,db.map(function(x){return x.id;}))+1:1;
+  db.unshift({id:newId,name:name,desc:desc,type:type,icon:icon,votes:0,rating:0,ratingCount:0,voted:false,ts:Date.now()});
+  saveDB();closeModal();
+  document.getElementById('sort-select').value='newest';
+  render();toast(name+' added!');
+}
+document.getElementById('overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+document.getElementById('m-name').addEventListener('keydown',function(e){if(e.key==='Enter')saveCoffee();});
+
+render();
+</script>
+</body>
+</html>
